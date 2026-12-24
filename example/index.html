@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Tap counter</title>
+  <style>
+    * {box-sizing:border-box}
+    body {margin:0; min-height:100dvh; background:#102f2b; color:#f2f3d7; font:17px system-ui; display:grid; place-items:center}
+    main {width:min(86%,380px); text-align:center; padding:48px 0}
+    h1 {font-size:1.35rem; margin:0}
+    output {display:block; font-size:clamp(64px,23vw,108px); font-variant-numeric:tabular-nums; padding:26px 0}
+    div {display:flex; gap:16px}
+    button {flex:1; border:0; background:#d3fa79; color:#102f2b; border-radius:20px; padding:15px; font:600 32px system-ui}
+    button:first-child {background:#31554d; color:white}
+    button:active {transform:scale(.96)}
+    #reset {width:100%; font-size:17px; margin:14px 0 36px}
+    a {color:#d3fa79}
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Tap counter</h1>
+    <output id="value">0</output>
+    <div><button id="minus">−</button><button id="plus">+</button></div>
+    <button id="reset">Reset</button>
+    <a href="/about">How to test this app</a>
+  </main>
+  <script>
+    const value = document.getElementById('value');
+    function update(n) {
+      value.textContent = n;
+      localStorage.setItem('count', String(n));
+    }
+    update(Number(localStorage.getItem('count')));
+    document.getElementById('plus').onclick = () => update(Number(value.textContent) + 1);
+    document.getElementById('minus').onclick = () => update(Number(value.textContent) - 1);
+    document.getElementById('reset').onclick = () => update(0);
+  </script>
+</body>
+</html>
