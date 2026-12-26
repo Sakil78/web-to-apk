@@ -31,7 +31,7 @@ You’ll need **JDK 21** and the **Android SDK**. The [first APK walkthrough](do
 npm run pack -- build example --id com.example.tapcounter --name "Tap Counter"
 ```
 
-When Gradle finishes, copy the file shown on the **`Debug APK:`** line. Each build creates a fresh folder under `builds/`.
+When Gradle finishes, copy the file shown on the **`Debug APK:`** line. Each build creates a fresh folder under `builds/` in the packager folder.
 
 ## Package your own site
 
@@ -123,7 +123,7 @@ The [TypeScript CLI](src/cli.ts) runs locally. You can run `build` directly beca
 | Generate an unsigned release bundle | `npm run pack -- build example --id com.example.tapcounter --name "Tap Counter" --format aab` |
 | List the available commands | `npm run pack -- --help` |
 
-Keep the generated Android project in its build folder. Gradle references the packager’s installed Capacitor dependency. You can copy the finished APK or AAB elsewhere. The debug APK is for phone testing. The AAB needs [release signing](https://developer.android.com/build/building-cmdline) before a Google Play upload.
+Keep the generated Android project in its build folder, and keep the packager’s `node_modules` in place. Gradle uses the Capacitor files installed there. You can copy the finished APK or AAB elsewhere. The debug APK is for phone testing. The AAB needs [release signing](https://developer.android.com/build/building-cmdline) before a Google Play upload.
 
 ### Run the tests
 
@@ -134,4 +134,8 @@ npm run typecheck
 npm test
 ```
 
-The [web tests](test/web.test.ts) cover asset paths, nested exports, server dependencies and sensitive input files. The [integration test](test/packager.test.ts) generates a temporary Android project and checks the Java package, app ID and bundled files. For device behavior, use the [phone checklist](docs/first-apk.md#test-the-demo).
+The [web tests](test/web.test.ts) cover asset paths, nested exports, server dependencies and sensitive input files. The [integration tests](test/packager.test.ts) generate temporary Android projects and check the Java package, app ID, bundled files and output location. They don’t run Gradle, so they work without the Android SDK. For device behavior, use the [phone checklist](docs/first-apk.md#test-the-demo).
+
+## License
+
+[MIT](LICENSE)

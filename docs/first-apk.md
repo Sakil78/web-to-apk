@@ -70,14 +70,13 @@ Android/
             └── ...
 ```
 
-Run these commands in PowerShell. The first two set the SDK path for this terminal and future terminals. Read the license prompts and accept the terms if you agree.
+Run these commands in PowerShell. The first two set the SDK path for this terminal and future terminals. Installing the packages means you accept the [Android SDK terms](https://developer.android.com/studio/terms). You can ignore the `sdkmanager` deprecation warning.
 
 ```powershell
 $env:ANDROID_HOME = "$env:USERPROFILE\Android\Sdk"
 [Environment]::SetEnvironmentVariable("ANDROID_HOME", $env:ANDROID_HOME, "User")
 $manager = "$env:ANDROID_HOME\cmdline-tools\latest\bin\sdkmanager.bat"
-& $manager --licenses
-& $manager --install "platform-tools" "platforms;android-37.0" "build-tools;36.0.0" "build-tools;37.0.0"
+& $manager --install "platform-tools" "platforms/android-37.0" "build-tools/36.0.0" "build-tools/37.0.0"
 ```
 
 On macOS or Linux, download the corresponding ZIP, set `ANDROID_HOME` in your shell profile and use `cmdline-tools/latest/bin/sdkmanager`. [Google’s command-line instructions](https://developer.android.com/tools/sdkmanager) · [Environment variables](https://developer.android.com/tools/variables)

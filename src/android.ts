@@ -1,18 +1,20 @@
 import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { join, resolve } from 'node:path';
+import { delimiter, dirname, join, resolve } from 'node:path';
 import type { inspectWeb } from './web.ts';
 
 const root = resolve(import.meta.dirname, '..');
 const require = createRequire(import.meta.url);
-const cli = join(root, 'node_modules/@capacitor/cli/bin/capacitor');
-export const buildsDir = join(root, 'builds');
+const cli = join(dirname(require.resolve('@capacitor/cli/package.json')), 'bin/capacitor');
+export const buildsDir = resolve('builds');
+// Generated projects can live outside the packager, so give Capacitor our module lookup paths.
+const nodePath = [...(require.resolve.paths('@capacitor/android') ?? []), process.env.NODE_PATH].filter(Boolean).join(delimiter);
 const workspaceSdk = join(root, '.android-sdk');
 
 function run(cwd: string, program: string, args: string[]) {
   const result = spawnSync(program, args, {
-    cwd, stdio: 'inherit', env: { ...process.env, CI: 'true', CAPACITOR_TELEMETRY_DISABLED: '1' }
+    cwd, stdio: 'inherit', env: { ...process.env, CI: 'true', CAPACITOR_TELEMETRY_DISABLED: '1', NODE_PATH: nodePath }
   });
   if (result.error) throw result.error;
   if (result.status !== 0) throw new Error(program + ' failed (' + (result.signal ?? result.status) + ').');
@@ -62,7 +64,7 @@ export function compile(android: string, format: string) {
   const bundle = format === 'aab';
   const task = bundle ? 'bundleRelease' : 'assembleDebug';
   if (process.platform === 'win32') {
-    run(android, 'cmd.exe', ['/d', '/c', 'gradlew.bat', task]);
+    run(android, 'cmd.exe', ['/d', '/c', '.\\gradlew.bat', task]);
   } else {
     run(android, 'sh', ['gradlew', task]);
   }

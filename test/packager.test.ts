@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { test, type TestContext } from 'node:test';
 import { buildsDir, prepare } from '../src/android.ts';
 import { inspectWeb } from '../src/web.ts';
@@ -56,4 +57,18 @@ test('generates a Java activity and packages nested exports without changing the
   assert.equal(readFileSync(join(main, 'assets/public/_next/main.js'), 'utf8'), 'console.log(1)');
   assert.match(readFileSync(join(main, 'assets/public/about/index.html'), 'utf8'), /About/);
   assert.ok(!existsSync(join(dir, 'android')));
+});
+
+test('writes builds to the current directory and links Capacitor from outside the packager', t => {
+  const dir = fixture(t);
+  const cwd = mkdtempSync(join(tmpdir(), 'packager cwd '));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  const result = spawnSync(process.execPath, [resolve(import.meta.dirname, '../src/cli.ts'), 'prepare', dir,
+    '--id', 'org.example.outside', '--name', 'Outside'], { cwd, encoding: 'utf8' });
+  assert.equal(result.status, 0, result.stderr);
+  const [job] = readdirSync(join(cwd, 'builds'));
+  const android = join(cwd, 'builds', job, 'android');
+  const settings = readFileSync(join(android, 'capacitor.settings.gradle'), 'utf8');
+  const capacitor = settings.match(/new File\('([^']+)'\)/)![1];
+  assert.ok(existsSync(join(resolve(android, capacitor), 'build.gradle')), capacitor);
 });

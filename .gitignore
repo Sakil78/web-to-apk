@@ -2,6 +2,7 @@
 /.packager-check/
 node_modules/
 /builds/
+/dist/
 .gradle/
 local.properties
 *.apk

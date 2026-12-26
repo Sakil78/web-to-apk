@@ -98,7 +98,7 @@ export function inspectWeb(input: string, buildsDir: string) {
   const source = realpathSync(input);
   const output = relative(source, buildsDir);
   if (output !== '..' && !output.startsWith('..' + sep) && !isAbsolute(output)) {
-    throw new Error('Pass a web output directory that does not contain the packager builds folder.');
+    throw new Error('The builds folder would be inside the web output directory. Run this command from the parent folder.');
   }
   const names = readdirSync(source);
   if (basename(source) === '.next' || names.some(name => /^next\.config\.[cm]?[jt]s$/.test(name)) ||

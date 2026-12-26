@@ -1,11 +1,13 @@
+#!/usr/bin/env node
 import { parseArgs } from 'node:util';
 import { buildsDir, compile, prepare } from './android.ts';
 import { inspectWeb } from './web.ts';
 
+const program = import.meta.filename.endsWith('.ts') ? 'npm run pack --' : 'android-packager';
 const usage = [
-  'npm run pack -- check <web-directory>',
-  'npm run pack -- prepare <web-directory> --id com.example.app --name "My App"',
-  'npm run pack -- build <web-directory> --id com.example.app --name "My App" [--format apk|aab]',
+  program + ' check <web-directory>',
+  program + ' prepare <web-directory> --id com.example.app --name "My App"',
+  program + ' build <web-directory> --id com.example.app --name "My App" [--format apk|aab]',
   '',
   'prepare generates an Android project. build also runs Gradle.',
   'APK is debug-signed for testing. AAB is an unsigned release bundle.'
