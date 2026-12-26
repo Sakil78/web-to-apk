@@ -8,7 +8,7 @@ Turn a static website, a React build, or a Next.js export into an **APK**, a fil
   <img src="docs/tap-counter.png" width="500" alt="Browser preview of the included Tap Counter showing a count of seven and the Offline check page">
 </p>
 
-<p align="center"><em>The <a href="example/index.html">included demo</a> saves a count on your device and opens a second page at <code>/about</code>.</em></p>
+<p align="center"><em>The <a href="example/index.html">included demo</a>, shown here in a browser, looks the same in the Android app. It saves a count on your device and opens a second page at <code>/about</code>.</em></p>
 
 ## Why I built it
 
