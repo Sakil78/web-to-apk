@@ -2,13 +2,19 @@
 
 Turn a static website, a React build, or a Next.js export into an **APK**, a file you can install on an Android phone. The command-line tool bundles your web files with Capacitor and displays them in Android WebView.
 
-[**Build your first APK**](docs/first-apk.md) · [Package your own site](#package-your-own-site) · [How it works](#how-it-works) · [Troubleshooting](docs/first-apk.md#troubleshooting)
+[**Build your first APK**](docs/first-apk.md) · [Why I built it](#why-i-built-it) · [Package your own site](#package-your-own-site) · [How it works](#how-it-works) · [Troubleshooting](docs/first-apk.md#troubleshooting)
 
 <p align="center">
   <img src="docs/tap-counter.png" width="500" alt="Browser preview of the included Tap Counter showing a count of seven and the Offline check page">
 </p>
 
 <p align="center"><em>The <a href="example/index.html">included demo</a> saves a count on your device and opens a second page at <code>/about</code>.</em></p>
+
+## Why I built it
+
+Web developers can preview a site in seconds, but trying it as an Android app means learning Gradle, SDK setup and project structure first. Mistakes are also easy to miss: a site that works in the browser can break on a phone because a script is missing or an API call points to `localhost`.
+
+Android Packager handles the Android project for you and checks for those problems before the build starts.
 
 ## Try it with Node.js
 
@@ -103,6 +109,14 @@ For example, change `fetch('/api/orders')` to use your hosted API URL, such as `
 
 ## How it works
 
+```text
+Website folder  →  Check files  →  Create Android project  →  Run Gradle  →  APK
+```
+
+1. **Check** the pages for missing scripts, server-only features and private files such as `.env`.
+2. **Create** a fresh Android project and copy the website into it.
+3. **Build** the project with Gradle and print the path to the finished APK.
+
 The [TypeScript CLI](src/cli.ts) runs locally. You can run `build` directly because it includes validation and project generation.
 
 | Command | What happens |
@@ -111,9 +125,13 @@ The [TypeScript CLI](src/cli.ts) runs locally. You can run `build` directly beca
 | [`prepare`](src/android.ts) | Copies the web build into a fresh Capacitor project, adds the Java activity and verifies that the files arrived. |
 | [`build`](src/android.ts) | Runs the generated Gradle wrapper and prints the path to the debug APK or unsigned release bundle. |
 
-**Routing on the phone.** The [demo](example/index.html) links to `/about`, but the file on disk is [`about.html`](example/about.html). A web server would usually resolve that address. [MainActivity.java](src/MainActivity.java) looks for `about.html` and `about/index.html` before handing the request back to Capacitor for client-side routing. It also uses WebView history for Android Back.
-
 **What the check catches.** A missing local script stops the build and names the page that referenced it. A request to `/api/orders` produces a warning because the app may need a live server. The checker reads the files without executing the site’s JavaScript, so test any URLs your code creates at runtime on a phone.
+
+### A challenge: pages that worked on the web but not in the app
+
+**Problem.** The [demo](example/index.html) links to `/about`, but the file on disk is [`about.html`](example/about.html). A web server usually connects the two. The app has no website host to do that, and Capacitor answers an address like `/about` with the home page.
+
+**Solution.** [MainActivity.java](src/MainActivity.java) steps in when a page is requested. It looks for `about.html`, then `about/index.html`, which covers both Next.js export layouts. If neither exists, it hands the request back to Capacitor so single-page apps can still do their own routing. The same file makes the Android Back button go to the previous page.
 
 ### Build options
 
